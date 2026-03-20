@@ -1,0 +1,19 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { generateQuestion } from '@/lib/gemini';
+
+export async function POST(req: NextRequest) {
+  try {
+    if (!process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY === 'your_gemini_api_key_here') {
+      return NextResponse.json({ 
+        error: 'Missing API Key', 
+        details: 'Please set a valid GEMINI_API_KEY in your .env.local file to enable AI features.' 
+      }, { status: 401 });
+    }
+    const { userName, topic } = await req.json();
+    const data = await generateQuestion(userName, topic);
+    return NextResponse.json(data);
+  } catch (error: any) {
+    console.error('API Error:', error);
+    return NextResponse.json({ error: 'Failed to generate question', details: error.message }, { status: 500 });
+  }
+}
